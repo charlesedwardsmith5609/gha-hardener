@@ -56,6 +56,10 @@ At `7f5678977743bec4c062aafd00d5db100cddf3cc` the same URL uses commit `3795ba2f
 
 `.github/workflows/ci.yml` pins `actions/checkout@v4` and `actions/setup-go@v5` to the SHAs in `gha-pins.json`, sets `permissions: contents: read`, installs `govulncheck` v1.9.0, and runs `bash scripts/check.sh`. `go.mod` requires Go 1.26.11, which fixes GO-2026-6859 in `net/http` (see `DECISIONS.md`, D-20 and D-22). Running the scanner on this repository's own workflows prints nothing and exits 0.
 
+## Dependabot
+
+`.github/dependabot.yml` checks the `gomod` and `github-actions` ecosystems weekly with a 7-day cooldown. Dependabot does not update `gha-pins.json`, and the workflow pins are not changed by this file; re-run `resolve` and `--fix` or edit the pins by hand when Dependabot proposes an update.
+
 ## Pairing and review scripts
 
 `scripts/` holds the agent-pairing-kit helpers this project was built with (kit commit 2ccbb85). `scripts/check.sh` is the completion gate: misbehavior and assertion heuristics, then gofmt, `go vet`, `govulncheck`, and `go test -race -count=1`. `scripts/cross-review.sh` (and `cross-review.ps1`) sends a diff to another AI provider for review after a `gitleaks` scan. It fails closed: a missing `gitleaks`, a scanner error, or a finding sends nothing. Only tracked changes are sent; name an untracked file with `--include PATH`. Files such as `.env*` and keys are never sent. Output goes to `.reviews/`, which is gitignored. `plan-review.sh` does the same for a plan in `plans/`.
